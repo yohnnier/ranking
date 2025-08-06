@@ -1,0 +1,181 @@
+<!-- INICIO DEL WIDGET FLOTANTE CON CONFETI LOCAL Y NUMERACIÓN POR COLORES -->
+
+<!-- El widget flotante ahora será el contenedor del confeti -->
+<div id="ranking-flotante-widget">
+    <div class="ranking-cuadro">
+        <img class="medalla-externa" src="https://images.emojiterra.com/google/android-12l/512px/1f3c5.png" alt="Medalla de Ganador">
+        
+        <div class="ranking-scroll-viewport">
+            <ul class="ranking-scroll-lista">
+                <!-- Los nombres del ranking se insertarán aquí con JavaScript -->
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- ESTILOS PARA EL WIDGET FLOTANTE Y CONTENEDOR DE CONFETI --- */
+#ranking-flotante-widget {
+    position: fixed; bottom: 25px; right: 25px; z-index: 1000;
+}
+#ranking-flotante-widget .ranking-cuadro {
+    position: relative; width: 220px;
+    height: 250px; background: #ffffff; border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); padding-top: 30px;
+    box-sizing: border-box;
+    /* Clave para el confeti: permite que los elementos salgan de sus bordes */
+    overflow: visible; 
+}
+#ranking-flotante-widget .medalla-externa {
+    position: absolute; top: -25px; left: 50%;
+    transform: translateX(-50%); width: 60px; z-index: 10;
+}
+
+/* --- ESTILOS PARA EL CONFETI LOCALIZADO --- */
+.confeti-local {
+    position: absolute;
+    /* Inicia en el centro del widget */
+    top: 40%; 
+    left: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    animation: explosionConfeti 1.5s ease-out forwards;
+}
+
+@keyframes explosionConfeti {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        /* Se mueve a la posición final definida por las variables CSS y se desvanece */
+        transform: translate(var(--x-end), var(--y-end)) scale(0.8);
+        opacity: 0;
+    }
+}
+
+/* --- ESTILOS PARA EL SCROLL VERTICAL (sin cambios) --- */
+#ranking-flotante-widget .ranking-scroll-viewport {
+    width: 100%; height: 100%; overflow: hidden; position: relative;
+}
+#ranking-flotante-widget .ranking-scroll-lista {
+    position: absolute; width: 100%; list-style: none;
+    margin: 0; padding: 0;
+    animation: animacionScroll linear infinite;
+}
+#ranking-flotante-widget .ranking-cuadro:hover .ranking-scroll-lista {
+    animation-play-state: paused;
+}
+@keyframes animacionScroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+}
+
+/* --- ESTILOS PARA CADA ITEM DE LA LISTA (CON NUEVOS COLORES) --- */
+#ranking-flotante-widget .ranking-item-scroll {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; font-family: sans-serif; gap: 8px;
+}
+#ranking-flotante-widget .ranking-item-scroll .posicion {
+    font-weight: 700; font-size: 1em; width: 25px;
+    flex-shrink: 0; text-align: center; color: #333;
+}
+#ranking-flotante-widget .ranking-item-scroll .nombre {
+    font-weight: 500; font-size: 0.9em; color: #555;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex-grow: 1;
+}
+#ranking-flotante-widget .ranking-item-scroll .puntos {
+    font-size: 0.85em; font-weight: 700; color: #4a148c;
+    background-color: #f3e5f5; padding: 3px 7px;
+    border-radius: 6px; flex-shrink: 0;
+}
+
+/* --- LÓGICA DE COLORES PARA LA NUMERACIÓN --- */
+#ranking-flotante-widget .ranking-item-scroll.oro .posicion { color: #e6a70d; }
+#ranking-flotante-widget .ranking-item-scroll.plata .posicion { color: #aab5c0; }
+#ranking-flotante-widget .ranking-item-scroll.bronce .posicion { color: #bf8960; }
+#ranking-flotante-widget .ranking-item-scroll.azul .posicion { color: #1976d2; } /* Nuevo color azul */
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // --- LÓGICA DE CONFETI LOCALIZADO ---
+    const confetiContainer = document.querySelector('#ranking-flotante-widget .ranking-cuadro');
+    if (confetiContainer) {
+        const colores = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#ffc107', '#ff9800'];
+        const cantidadConfeti = 50; // Menos cantidad para un efecto más sutil
+
+        for (let i = 0; i < cantidadConfeti; i++) {
+            const confeti = document.createElement('div');
+            confeti.classList.add('confeti-local');
+            
+            // Calcula un ángulo y una distancia aleatorios para la explosión
+            const angle = Math.random() * 2 * Math.PI;
+            const distance = Math.random() * 80 + 50; // Distancia de explosión
+            const x = Math.cos(angle) * distance;
+            const y = Math.sin(angle) * distance;
+
+            // Define las variables CSS para la animación de cada partícula
+            confeti.style.setProperty('--x-end', x + 'px');
+            confeti.style.setProperty('--y-end', y + 'px');
+
+            confeti.style.width = (Math.random() * 8 + 5) + 'px';
+            confeti.style.height = (Math.random() * 8 + 5) + 'px';
+            confeti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+            confeti.style.animationDelay = (Math.random() * 0.2) + 's';
+            
+            if (i % 5 === 0) { // Algunas serán serpentinas
+                confeti.style.height = (Math.random() * 20 + 15) + 'px';
+                confeti.style.width = '4px';
+            }
+            
+            confetiContainer.appendChild(confeti);
+
+            // Limpia la partícula del DOM después de que termine su animación
+            setTimeout(() => {
+                confeti.remove();
+            }, 2000);
+        }
+    }
+
+    // --- LÓGICA DEL RANKING CON SCROLL Y NUEVA NUMERACIÓN ---
+    const rankingData = [
+        { posicion: 1, nombre: 'Fernanda Barahona', puntos: '106', color: 'oro' },
+        { posicion: 2, nombre: 'Katherine Araya L.', puntos: '100', color: 'plata' },
+        { posicion: 3, nombre: 'Denisse Peña', puntos: '98', color: 'bronce' },
+        { posicion: 4, nombre: 'Savka Rodriguez M.', puntos: '95', color: 'azul' },
+        { posicion: 5, nombre: 'Carla Cortes', puntos: '92', color: 'azul' },
+        { posicion: 6, nombre: 'Daniela Pasten G.', puntos: '90', color: 'azul' },
+        { posicion: 7, nombre: 'Karen Beecher', puntos: '88', color: 'azul' },
+        { posicion: 8, nombre: 'Claudia Toledo', puntos: '85', color: 'azul' },
+        { posicion: 9, nombre: 'Sildren Davila', puntos: '82', color: 'azul' },
+    ];
+
+    const lista = document.querySelector('#ranking-flotante-widget .ranking-scroll-lista');
+    if (lista) {
+        const crearItem = (item) => {
+            const li = document.createElement('li');
+            li.className = `ranking-item-scroll ${item.color || ''}`;
+            li.innerHTML = `
+                <span class="posicion">${item.posicion}</span>
+                <span class="nombre">${item.nombre}</span>
+                <span class="puntos">${item.puntos} pts</span>
+            `;
+            return li;
+        };
+
+        rankingData.forEach(item => lista.appendChild(crearItem(item)));
+        rankingData.forEach(item => lista.appendChild(crearItem(item)));
+
+        const duracionAnimacion = rankingData.length * 2.5;
+        lista.style.animationDuration = `${duracionAnimacion}s`;
+    }
+});
+</script>
+<!-- FIN DEL WIDGET -->
